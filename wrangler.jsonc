@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "autism-cameroon-serveur",
+  "name": "autiste-serveur",
   "main": "./src/index.ts",
   "compatibility_date": "2026-05-07",
   "dev": {

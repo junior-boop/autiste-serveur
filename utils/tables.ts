@@ -81,6 +81,9 @@ export type News = {
   category: string | null
   published: number
   published_at: string | null
+  priority: number
+  quote: string | null
+  specialist_image: string | null
   created_at: string
   updated_at: string
 }
@@ -252,6 +255,9 @@ const newsSchema = {
   category: 'TEXT',
   published: 'INTEGER NOT NULL',
   published_at: 'TEXT',
+  priority: 'INTEGER NOT NULL DEFAULT 0',
+  quote: 'TEXT',
+  specialist_image: 'TEXT',
   created_at: 'DATETIME NOT NULL',
   updated_at: 'DATETIME NOT NULL',
 }
@@ -388,4 +394,7 @@ export async function initDatabase(db: D1Database): Promise<void> {
   await models.orm.addColumnIfNotExists('media_files', 'media_type', 'TEXT')
   await models.orm.addColumnIfNotExists('associations', 'album', 'TEXT')
   await models.orm.addColumnIfNotExists('experts', 'advisor_id', 'TEXT')
+  await models.orm.addColumnIfNotExists('news', 'priority', 'INTEGER NOT NULL DEFAULT 0')
+  await models.orm.addColumnIfNotExists('news', 'quote', 'TEXT')
+  await models.orm.addColumnIfNotExists('news', 'specialist_image', 'TEXT')
 }

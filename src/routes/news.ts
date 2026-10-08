@@ -9,7 +9,10 @@ app.get('/', async (c) => {
   const { News } = createModels(c.env.DB)
   const results = await News.findAll({
     where: { published: 1 },
-    orderBy: { column: 'published_at', direction: 'DESC' },
+    orderBy: [
+      { column: 'priority', direction: 'DESC' },
+      { column: 'published_at', direction: 'DESC' },
+    ],
   })
   return c.json(results)
 })

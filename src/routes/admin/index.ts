@@ -1,6 +1,5 @@
 import { Hono } from 'hono'
 import { adminAuth } from '../../middleware/auth'
-import hero from './hero'
 import media from './media'
 import activity from './activity'
 import users from './users'
@@ -13,6 +12,7 @@ import contacts from './contacts'
 import associations from './associations'
 import experts from './experts'
 import advisors from './advisors'
+import stats from './stats'
 
 type Bindings = { DB: D1Database; MEDIA: R2Bucket; ADMIN_SECRET: string }
 
@@ -20,7 +20,6 @@ const admin = new Hono<{ Bindings: Bindings }>()
 
 admin.use('*', adminAuth)
 
-admin.route('/hero', hero)
 admin.route('/media', media)
 admin.route('/activity', activity)
 admin.route('/users', users)
@@ -33,5 +32,6 @@ admin.route('/contacts', contacts)
 admin.route('/associations', associations)
 admin.route('/experts', experts)
 admin.route('/advisors', advisors)
+admin.route('/stats', stats)
 
 export default admin

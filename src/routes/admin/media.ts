@@ -3,7 +3,7 @@ import { logActivity } from '../../lib/activity'
 import { createModels } from '../../../utils/tables'
 
 const FOLDERS = [
-  'hero',
+  'big-hero',
   'news',
   'gallery',
   'events',

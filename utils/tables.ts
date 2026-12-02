@@ -2,22 +2,6 @@ import { SimpleORM, UUIDModelFactory } from './simpleorm'
 
 // ─── Types ──────────────────────────────────────────────────────────────────
 
-export type HeroSection = {
-  id: string
-  page: string
-  title: string
-  subtitle: string | null
-  image_desktop: string | null
-  image_tablet: string | null
-  image_mobile: string | null
-  cta_label: string | null
-  cta_url: string | null
-  active: number
-  display_order: number
-  created_at: string
-  updated_at: string
-}
-
 export type MediaFile = {
   id: string
   key: string
@@ -57,14 +41,13 @@ export type Newsletter = {
   subscribed_at: string
 }
 
-export type BigHeroSlide = {
+export type BigHero = {
   id: string
+  page: string
   title: string
-  cta_label: string | null
-  cta_url: string | null
-  image_desktop: string | null
-  image_mobile: string | null
-  slide_order: number
+  subtitle1: string | null
+  subtitle2: string | null
+  image: string | null
   active: number
   created_at: string
   updated_at: string
@@ -174,23 +157,14 @@ export type Advisor = {
   updated_at: string
 }
 
-// ─── Schémas SQL ─────────────────────────────────────────────────────────────
-
-const heroSchema = {
-  id: 'TEXT PRIMARY KEY',
-  page: 'TEXT NOT NULL',
-  title: 'TEXT NOT NULL',
-  subtitle: 'TEXT',
-  image_desktop: 'TEXT',
-  image_tablet: 'TEXT',
-  image_mobile: 'TEXT',
-  cta_label: 'TEXT',
-  cta_url: 'TEXT',
-  active: 'INTEGER NOT NULL',
-  display_order: 'INTEGER NOT NULL',
-  created_at: 'DATETIME NOT NULL',
-  updated_at: 'DATETIME NOT NULL',
+export type SiteVisit = {
+  id: string
+  path: string
+  country: string | null
+  created_at: string
 }
+
+// ─── Schémas SQL ─────────────────────────────────────────────────────────────
 
 const mediaSchema = {
   id: 'TEXT PRIMARY KEY',
@@ -232,16 +206,15 @@ const newsletterSchema = {
 }
 
 const bigHeroSchema = {
-  id:            'TEXT PRIMARY KEY',
-  title:         'TEXT NOT NULL',
-  cta_label:     'TEXT',
-  cta_url:       'TEXT',
-  image_desktop: 'TEXT',
-  image_mobile:  'TEXT',
-  slide_order:   'INTEGER NOT NULL',
-  active:        'INTEGER NOT NULL',
-  created_at:    'DATETIME NOT NULL',
-  updated_at:    'DATETIME NOT NULL',
+  id:         'TEXT PRIMARY KEY',
+  page:       'TEXT NOT NULL',
+  title:      'TEXT NOT NULL',
+  subtitle1:  'TEXT',
+  subtitle2:  'TEXT',
+  image:      'TEXT',
+  active:     'INTEGER NOT NULL',
+  created_at: 'DATETIME NOT NULL',
+  updated_at: 'DATETIME NOT NULL',
 }
 
 const newsSchema = {
@@ -347,6 +320,13 @@ const advisorSchema = {
   updated_at: 'DATETIME NOT NULL',
 }
 
+const siteVisitSchema = {
+  id: 'TEXT PRIMARY KEY',
+  path: 'TEXT NOT NULL',
+  country: 'TEXT',
+  created_at: 'DATETIME NOT NULL',
+}
+
 // ─── Factory ─────────────────────────────────────────────────────────────────
 
 export function createModels(db: D1Database) {
@@ -355,12 +335,11 @@ export function createModels(db: D1Database) {
 
   return {
     orm,
-    HeroSections:    factory.createUUIDModel<HeroSection>('hero_sections', heroSchema as any),
     MediaFiles:      factory.createUUIDModel<MediaFile>('media_files', mediaSchema as any),
     ActivityLogs:    factory.createUUIDModel<ActivityLog>('activity_log', activitySchema as any),
     Users:           factory.createUUIDModel<User>('users', userSchema as any),
     Newsletters:     factory.createUUIDModel<Newsletter>('newsletter', newsletterSchema as any),
-    BigHeroSlides:   factory.createUUIDModel<BigHeroSlide>('big_hero_slides', bigHeroSchema as any),
+    BigHero:         factory.createUUIDModel<BigHero>('big_hero_slides', bigHeroSchema as any),
     News:            factory.createUUIDModel<News>('news', newsSchema as any),
     GalleryItems:    factory.createUUIDModel<GalleryItem>('gallery', gallerySchema as any),
     Events:          factory.createUUIDModel<Event>('events', eventSchema as any),
@@ -368,6 +347,7 @@ export function createModels(db: D1Database) {
     Associations:    factory.createUUIDModel<Association>('associations', associationSchema as any),
     Experts:         factory.createUUIDModel<Expert>('experts', expertSchema as any),
     Advisors:        factory.createUUIDModel<Advisor>('advisors', advisorSchema as any),
+    SiteVisits:      factory.createUUIDModel<SiteVisit>('site_visits', siteVisitSchema as any),
   }
 }
 
@@ -376,12 +356,11 @@ export function createModels(db: D1Database) {
 export async function initDatabase(db: D1Database): Promise<void> {
   const models = createModels(db)
 
-  await models.HeroSections.createTable()
   await models.MediaFiles.createTable()
   await models.ActivityLogs.createTable()
   await models.Users.createTable()
   await models.Newsletters.createTable()
-  await models.BigHeroSlides.createTable()
+  await models.BigHero.createTable()
   await models.News.createTable()
   await models.GalleryItems.createTable()
   await models.Events.createTable()
@@ -389,6 +368,7 @@ export async function initDatabase(db: D1Database): Promise<void> {
   await models.Associations.createTable()
   await models.Experts.createTable()
   await models.Advisors.createTable()
+  await models.SiteVisits.createTable()
 
   // Migrations: colonnes ajoutées après la création initiale des tables
   await models.orm.addColumnIfNotExists('media_files', 'media_type', 'TEXT')
@@ -397,4 +377,8 @@ export async function initDatabase(db: D1Database): Promise<void> {
   await models.orm.addColumnIfNotExists('news', 'priority', 'INTEGER NOT NULL DEFAULT 0')
   await models.orm.addColumnIfNotExists('news', 'quote', 'TEXT')
   await models.orm.addColumnIfNotExists('news', 'specialist_image', 'TEXT')
+  await models.orm.addColumnIfNotExists('big_hero_slides', 'page', 'TEXT')
+  await models.orm.addColumnIfNotExists('big_hero_slides', 'image', 'TEXT')
+  await models.orm.addColumnIfNotExists('big_hero_slides', 'subtitle1', 'TEXT')
+  await models.orm.addColumnIfNotExists('big_hero_slides', 'subtitle2', 'TEXT')
 }

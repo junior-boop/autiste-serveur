@@ -1,7 +1,6 @@
 import { Hono } from 'hono'
 import { cors } from 'hono/cors'
 import media from './routes/media'
-import hero from './routes/hero'
 import bigHero from './routes/big-hero'
 import news from './routes/news'
 import gallery from './routes/gallery'
@@ -9,6 +8,7 @@ import events from './routes/events'
 import contacts from './routes/contacts'
 import associations from './routes/associations'
 import experts from './routes/experts'
+import track from './routes/track'
 import admin from './routes/admin/index'
 import { initDatabase } from '../utils/tables'
 
@@ -39,7 +39,6 @@ app.onError((err, c) => {
 })
 
 app.route('/api/media', media)
-app.route('/api/hero', hero)
 app.route('/api/big-hero', bigHero)
 app.route('/api/news', news)
 app.route('/api/gallery', gallery)
@@ -47,6 +46,7 @@ app.route('/api/events', events)
 app.route('/api/contacts', contacts)
 app.route('/api/associations', associations)
 app.route('/api/experts', experts)
+app.route('/api/track', track)
 app.route('/admin', admin)
 
 app.get('/', (c) => c.json({ status: 'ok' }))

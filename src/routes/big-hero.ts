@@ -6,11 +6,14 @@ type Bindings = { DB: D1Database }
 const app = new Hono<{ Bindings: Bindings }>()
 
 app.get('/', async (c) => {
-  const { BigHeroSlides } = createModels(c.env.DB)
-  const rows = await BigHeroSlides.findAll()
-  const active = rows
-    .filter((s) => s.active === 1)
-    .sort((a, b) => a.slide_order - b.slide_order)
+  const { BigHero } = createModels(c.env.DB)
+  const page = c.req.query('page')
+  const rows = await BigHero.findAll()
+  const active = rows.filter((h) => h.active === 1)
+
+  if (page) {
+    return c.json(active.find((h) => h.page === page) ?? null)
+  }
   return c.json(active)
 })
 
